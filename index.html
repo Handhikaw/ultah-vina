@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vina's Birthday Quest — Lampung to Depok</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-pink: #fff0f6;
+      --card-white: #ffffff;
+      --pink-soft: #ffd6e7;
+      --pink-main: #ff5c93;
+      --pink-deep: #d6336c;
+      --text-dark: #2b1d24;
+      --text-muted: #6e5562;
+      --border-pixel: #3b232e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background-color: var(--bg-pink);
+      background-image:
+        radial-gradient(#ffbdd6 1.5px, transparent 1.5px),
+        radial-gradient(#ffe3ee 1.5px, var(--bg-pink) 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .pixel-font {
+      font-family: "Press Start 2P", monospace;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      background: var(--card-white);
+      border: 3px solid var(--border-pixel);
+      box-shadow: 4px 4px 0 var(--border-pixel);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .top-title {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sound-toggle {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border-pixel);
+      border-radius: 8px;
+      background: #fff5f9;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .sound-toggle:hover {
+      background: var(--pink-soft);
+    }
+
+    .sound-toggle:active {
+      transform: translateY(1px);
+    }
+
+    .badge-pill {
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+      border: 2px solid var(--border-pixel);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .stage-card {
+      display: none;
+      background: var(--card-white);
+      border: 3px solid var(--border-pixel);
+      box-shadow: 6px 6px 0 var(--border-pixel);
+      border-radius: 18px;
+      padding: 20px 18px;
+      animation: popIn 0.28s ease-out;
+    }
+
+    .stage-card.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stage-title {
+      font-size: 14px;
+      color: var(--pink-deep);
+      margin: 0 0 8px;
+    }
+
+    .stage-subtitle {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .btn-pixel {
+      width: 100%;
+      cursor: pointer;
+      border: 3px solid var(--border-pixel);
+      box-shadow: 0 4px 0 var(--border-pixel);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      background: var(--pink-main);
+      color: #ffffff;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    }
+
+    .btn-pixel:hover:not(:disabled) {
+      background: var(--pink-deep);
+    }
+
+    .btn-pixel:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border-pixel);
+    }
+
+    .btn-pixel:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-dark);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #fff5f9;
+    }
+
+    /* Stage 1: Game */
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff5f9;
+      border: 2px solid var(--border-pixel);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: #ffe3ee;
+      border: 2px solid var(--border-pixel);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff85b3, var(--pink-main));
+      transition: width 0.2s ease;
+    }
+
+    .game-arena {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      border: 3px solid var(--border-pixel);
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffeef5 0%, #fff9fc 62%, #ffe3ef 62%, #ffd1e4 100%);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .lampung-horizon {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 92px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 24px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .falling-item {
+      position: absolute;
+      top: -36px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .falling-emoji {
+      font-size: 28px;
+      filter: drop-shadow(0 2px 0 rgba(59, 35, 46, 0.25));
+    }
+
+    .falling-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-pixel);
+      background: #ffffff;
+      color: var(--text-dark);
+      margin-top: -2px;
+      white-space: nowrap;
+    }
+
+    .falling-tag.bad {
+      background: #ffe3e3;
+      color: #c92a2a;
+    }
+
+    .player-avatar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .player-sprite {
+      font-size: 38px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 0 rgba(59, 35, 46, 0.3));
+    }
+
+    .player-basket {
+      margin-top: -4px;
+      background: var(--pink-main);
+      color: #ffffff;
+      border: 2px solid var(--border-pixel);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 240, 246, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      z-index: 5;
+    }
+
+    .game-overlay.hidden {
+      display: none;
+    }
+
+    .shake {
+      animation: shakeAnim 0.25s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Stage 2: Virtual Candle */
+    .cake-stage {
+      background: linear-gradient(180deg, #2b1926 0%, #46253b 100%);
+      border: 3px solid var(--border-pixel);
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 14px;
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+
+    .cake-stage.lit-day {
+      background: linear-gradient(180deg, #fff0f6 0%, #ffe3ee 100%);
+      color: var(--text-dark);
+    }
+
+    .candle-wrap {
+      position: relative;
+      display: inline-block;
+      margin: 6px 0 10px;
+    }
+
+    .flame {
+      font-size: 26px;
+      display: block;
+      transform-origin: bottom center;
+      animation: flicker 0.35s infinite alternate;
+    }
+
+    .flame.blown {
+      display: none;
+    }
+
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-3deg); }
+      to { transform: scale(1.1) rotate(3deg); }
+    }
+
+    .cake-emoji {
+      font-size: 68px;
+      line-height: 1.1;
+      display: block;
+    }
+
+    .mic-status {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .letter-box {
+      display: none;
+      background: #fff8fb;
+      border: 2px solid var(--border-pixel);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .letter-box.show {
+      display: block;
+      animation: popIn 0.35s ease;
+    }
+
+    .letter-box p {
+      margin: 0 0 10px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .letter-box p:last-of-type {
+      margin-bottom: 14px;
+    }
+
+    /* Stage 3: Pixel Claw Machine */
+    .claw-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff5f9;
+      border: 2px solid var(--border-pixel);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pink-deep);
+    }
+
+    .claw-cabinet {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: 300px;
+      background:
+        radial-gradient(130% 85% at 14% -10%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 55%),
+        linear-gradient(180deg, #fff7fb 0%, #ffeaf4 55%, #ffdce9 100%);
+      border: 3px solid var(--border-pixel);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .claw-cabinet::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.5) 0 15%,
+        rgba(255, 255, 255, 0) 15% 37%,
+        rgba(255, 255, 255, 0.28) 37% 45%,
+        rgba(255, 255, 255, 0) 45%
+      );
+      pointer-events: none;
+      z-index: 6;
+      mix-blend-mode: screen;
+    }
+
+    .claw-rail {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      height: 6px;
+      background: var(--pink-soft);
+      border: 2px solid var(--border-pixel);
+      border-radius: 999px;
+    }
+
+    .claw-assembly {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .claw-carriage {
+      width: 26px;
+      height: 14px;
+      background: var(--pink-main);
+      border: 2.5px solid var(--border-pixel);
+      border-radius: 5px;
+    }
+
+    .claw-cable {
+      width: 4px;
+      height: 22px;
+      background: var(--border-pixel);
+      transition: height 0.55s ease-in-out;
+    }
+
+    .claw-head {
+      position: relative;
+      width: 42px;
+      height: 34px;
+      margin-top: -2px;
+      z-index: 4;
+      filter: drop-shadow(0 2px 0 rgba(59, 35, 46, 0.2));
+    }
+
+    .claw-hub {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 18px;
+      height: 12px;
+      transform: translateX(-50%);
+      background: var(--pink-main);
+      border: 2.5px solid var(--border-pixel);
+      border-radius: 5px;
+      z-index: 2;
+    }
+
+    .claw-prong {
+      position: absolute;
+      top: 9px;
+      width: 6px;
+      height: 24px;
+      background: var(--border-pixel);
+      border-radius: 999px;
+      transform-origin: 50% 0;
+      transition: transform 0.22s ease;
+    }
+
+    .claw-prong::after {
+      content: "";
+      position: absolute;
+      left: -1px;
+      bottom: -3px;
+      width: 8px;
+      height: 8px;
+      background: var(--pink-main);
+      border: 1.5px solid var(--border-pixel);
+      border-radius: 50%;
+    }
+
+    .claw-prong.left {
+      left: 8px;
+      transform: rotate(-28deg);
+    }
+
+    .claw-prong.right {
+      right: 8px;
+      transform: rotate(28deg);
+    }
+
+    .claw-head.closed .claw-prong.left {
+      transform: rotate(-8deg);
+    }
+
+    .claw-head.closed .claw-prong.right {
+      transform: rotate(8deg);
+    }
+
+    .claw-held-prize {
+      position: relative;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      margin-top: -16px;
+      border: 2.5px solid var(--border-pixel);
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff 0 48%, var(--cap-color, var(--pink-soft)) 48% 100%);
+      box-shadow: 0 2px 0 var(--border-pixel);
+      font-size: 18px;
+      line-height: 1;
+      z-index: 1;
+    }
+
+    .claw-held-prize.visible {
+      display: flex;
+    }
+
+    .capsule-pile {
+      --capsule-size: clamp(38px, 10.5vw, 46px);
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10px;
+      height: 122px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .capsule-pile::after {
+      content: "";
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: -2px;
+      height: 20px;
+      background: radial-gradient(ellipse at center, rgba(214, 51, 108, 0.2) 0%, rgba(214, 51, 108, 0) 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .capsule {
+      position: absolute;
+      left: var(--x, 50%);
+      bottom: var(--y, 0px);
+      width: var(--capsule-size);
+      height: var(--capsule-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid var(--border-pixel);
+      border-radius: 50%;
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #fff6fa 47%,
+        var(--cap-color, var(--pink-soft)) 47%,
+        var(--cap-color, var(--pink-soft)) 100%
+      );
+      box-shadow:
+        0 3px 0 var(--border-pixel),
+        inset -3px -5px 0 rgba(59, 35, 46, 0.08);
+      transform: translateX(-50%) rotate(var(--rot, 0deg)) scale(var(--scale, 1));
+      transform-origin: center center;
+      transition: transform 0.18s ease, opacity 0.22s ease, filter 0.18s ease;
+      z-index: var(--z, 1);
+      will-change: transform;
+    }
+
+    .capsule::before {
+      content: "";
+      position: absolute;
+      top: 9%;
+      left: 16%;
+      width: 27%;
+      height: 17%;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 50%;
+      transform: rotate(-25deg);
+      z-index: 2;
+    }
+
+    .capsule::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      top: 47%;
+      height: 1.5px;
+      background: rgba(59, 35, 46, 0.28);
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .capsule-emoji {
+      position: relative;
+      z-index: 3;
+      font-size: calc(var(--capsule-size) * 0.5);
+      line-height: 1;
+      filter: drop-shadow(0 1px 0 rgba(59, 35, 46, 0.15));
+    }
+
+    .capsule.targeted {
+      transform: translateX(-50%) translateY(-8px) rotate(var(--rot, 0deg)) scale(1.08);
+      box-shadow:
+        0 3px 0 var(--border-pixel),
+        0 0 0 4px rgba(255, 255, 255, 0.7),
+        0 0 0 7px rgba(255, 92, 147, 0.35),
+        0 0 16px rgba(255, 92, 147, 0.85);
+      filter: drop-shadow(0 0 7px rgba(255, 92, 147, 0.85));
+      z-index: 40;
+    }
+
+    .capsule.grabbed {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-18px) rotate(var(--rot, 0deg)) scale(0.35);
+      filter: none;
+    }
+
+    .claw-status-banner {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    .voucher-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+
+    .voucher-card {
+      border: 2.5px solid var(--border-pixel);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #ffffff;
+      box-shadow: 3px 3px 0 var(--border-pixel);
+    }
+
+    .voucher-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .voucher-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .voucher-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .voucher-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1.35;
+      color: var(--pink-deep);
+    }
+
+    .voucher-count {
+      font-size: 9px;
+      font-weight: 800;
+      background: var(--pink-main);
+      color: #ffffff;
+      border: 1.5px solid var(--border-pixel);
+      border-radius: 999px;
+      padding: 1px 6px;
+      line-height: 1.5;
+    }
+
+    .voucher-card.voucher-pop {
+      animation: popIn 0.3s ease;
+    }
+
+    .voucher-tag {
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--pink-soft);
+      border: 1.5px solid var(--border-pixel);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .voucher-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage-card,
+      .voucher-card,
+      .flame,
+      .capsule,
+      .claw-cable,
+      .claw-prong {
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+        transition-duration: 0.01ms;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container">
+    <header class="top-bar">
+      <span class="top-title">🎀 LAMPUNG → DEPOK QUEST</span>
+      <span class="top-actions">
+        <button class="sound-toggle" id="soundToggle" type="button" aria-label="Matiin suara" aria-pressed="false">🔊</button>
+        <span class="badge-pill" id="stageIndicator">STAGE 1 / 3</span>
+      </span>
+    </header>
+
+    <!-- STAGE 1: MINI-GAME CATCH ITEMS -->
+    <section class="stage-card active" id="stage1">
+      <h1 class="stage-title pixel-font">MISI ULANG TAHUN VINA</h1>
+      <p class="stage-subtitle">
+        Tangkap <strong>16 poin</strong> sushi &amp; bekal pulkam sambil hindari gangguan di jalan!
+      </p>
+
+      <div class="hud-row">
+        <span>SKOR: <strong id="scoreText">0 / 16</strong></span>
+        <span id="statusText" aria-live="polite">Siap jalan</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <div class="game-arena" id="gameArena">
+        <div class="lampung-horizon">
+          <span>🌴</span><span>⛰️</span><span>🏡</span><span>⛰️</span><span>🌴</span>
+        </div>
+
+        <div class="player-avatar" id="player">
+          <div class="player-sprite">💗</div>
+          <div class="player-basket">VINA</div>
+        </div>
+
+        <div class="game-overlay" id="gameOverlay">
+          <p class="pixel-font" style="font-size: 12px; color: var(--pink-deep); margin: 0 0 8px;">
+            READY, VINA?
+          </p>
+          <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 14px; max-width: 290px;">
+            Geser jari atau tap kiri/kanan arena untuk menangkap 🍣 (+2), 💕 (+2), 🧁 (+1). Hindari 🚧 &amp; 🎒!
+          </p>
+          <button class="btn-pixel" id="startGameBtn" type="button">MULAI MISI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: VIRTUAL CANDLE & LETTER -->
+    <section class="stage-card" id="stage2">
+      <h2 class="stage-title pixel-font">STAGE CLEAR! TIUP LILIN</h2>
+      <p class="stage-subtitle">
+        Bekal udah aman! Sekarang buat <em>wish</em> kamu buat Vina, lalu tiup lilinnya dari jauh.
+      </p>
+
+      <div class="cake-stage" id="cakeStage">
+        <div class="candle-wrap">
+          <span class="flame" id="flame">🔥</span>
+          <span class="cake-emoji">🎂</span>
+        </div>
+        <div id="wishPrompt" style="font-weight: 700; font-size: 14px;">
+          Pejamkan mata &amp; tiup ke arah mic HP kamu...
+        </div>
+        <div class="mic-status" id="micStatus" aria-live="polite"></div>
+      </div>
+
+      <button class="btn-pixel" id="blowBtn" type="button">💨 TIUP LILIN SEKARANG</button>
+      <button class="btn-pixel btn-secondary" id="enableMicBtn" type="button">🎙️ AKTIFKAN TIUP VIA MIC</button>
+
+      <div class="letter-box" id="letterBox">
+        <p><strong>Selamat ulang tahun, Vina! 🎂💗</strong></p>
+        <p>
+          Walau kali ini ngerayainnya kepisah jarak karena kamu lagi pulang kampung ke Lampung,
+          doaku selalu nyampe ke sana buat kamu.
+        </p>
+        <p>
+          Seneng banget lihat kita udah di titik ini, nggak lama lagi kita melangkah ke babak baru
+          buat nikah. Semoga di usia yang baru ini sayangku makin sehat, makin bahagia, dan semua
+          persiapan kita dilancarin terus ya.
+        </p>
+        <p>
+          Sambil nunggu waktunya ketemu lagi, ambil dulu hadiah dari mesin capit di tahap berikutnya!
+        </p>
+        <button class="btn-pixel" id="toClawBtn" type="button">LANJUT KE CLAW MACHINE 🕹️</button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: PIXEL CLAW MACHINE -->
+    <section class="stage-card" id="stage3">
+      <h2 class="stage-title pixel-font">CLAW MACHINE VOUCHER</h2>
+      <p class="stage-subtitle">
+        Capit geser otomatis. Tekan <strong>CAPIT!</strong> pas kapsulnya ada di bawah capit.
+        Meleset? Coba lagi—hadiahnya nggak berkurang.
+      </p>
+
+      <div class="claw-header-row">
+        <span>HADIAH: <span id="clawTriesText">0 / 3</span></span>
+        <span>KAPSUL: <span id="capsuleCountText">10</span></span>
+      </div>
+
+      <div class="claw-cabinet" id="clawCabinet">
+        <div class="claw-rail"></div>
+
+        <div class="claw-assembly" id="clawAssembly">
+          <div class="claw-carriage"></div>
+          <div class="claw-cable" id="clawCable"></div>
+          <div class="claw-head" id="clawHead" aria-hidden="true">
+            <span class="claw-hub"></span>
+            <span class="claw-prong left"></span>
+            <span class="claw-prong right"></span>
+          </div>
+          <div class="claw-held-prize" id="clawHeldPrize" aria-hidden="true"></div>
+        </div>
+
+        <div class="capsule-pile" id="capsulePile" aria-hidden="true"></div>
+      </div>
+
+      <div class="claw-status-banner" id="clawStatus" aria-live="polite">
+        Arahkan capitnya, lalu tekan CAPIT!
+      </div>
+
+      <button class="btn-pixel" id="dropClawBtn" type="button">🕹️ CAPIT!</button>
+
+      <div class="voucher-list" id="voucherList" aria-live="polite"></div>
+
+      <button class="btn-pixel" id="claimWaBtn" type="button" style="display: none;">
+        📲 KLAIM &amp; KABARI DI WHATSAPP
+      </button>
+      <button class="btn-pixel btn-secondary" id="replayClawBtn" type="button" style="display: none;">
+        🔁 MAIN LAGI
+      </button>
+    </section>
+  </main>
+
+  <script>
+    // Tombol klaim pakai share link WhatsApp—nggak ada nomor yang disimpan di halaman.
+    function party(options) {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (typeof confetti !== "function") return;
+      try {
+        confetti(options);
+      } catch (err) {
+        // Confetti cuma pemanis—jangan sampai bikin game nyangkut.
+      }
+    }
+
+    // ================= SOUND: SFX + BACKGROUND MUSIC =================
+    // Semua suara disintesis pakai Web Audio—nggak ada file audio eksternal.
+    const Sound = (() => {
+      const STORAGE_KEY = "vina-birthday-sound";
+      let ctx = null;
+      let master = null;
+      let musicGain = null;
+      let musicSource = null;
+      let musicBuilding = false;
+      let musicPaused = false;
+      let muted = false;
+
+      try {
+        muted = localStorage.getItem(STORAGE_KEY) === "off";
+      } catch (err) {}
+
+      function ensure() {
+        if (!ctx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          ctx = new AudioCtor();
+          master = ctx.createGain();
+          master.gain.value = muted ? 0 : 1;
+          master.connect(ctx.destination);
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, muted ? "off" : "on");
+        } catch (err) {}
+      }
+
+      function setMaster(value) {
+        if (!master || !ctx) return;
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(value, ctx.currentTime, 0.02);
+      }
+
+      function tone(freq, dur, type = "square", gain = 0.04, delay = 0, slideTo = null) {
+        if (muted) return;
+        const c = ensure();
+        if (!c) return;
+        const start = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(gain, start + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      }
+
+      function noise(dur = 0.3, gain = 0.06, from = 1200, to = 300, delay = 0) {
+        if (muted) return;
+        const c = ensure();
+        if (!c) return;
+        const start = c.currentTime + delay;
+        const length = Math.max(1, Math.floor(c.sampleRate * dur));
+        const buffer = c.createBuffer(1, length, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource();
+        src.buffer = buffer;
+        const filter = c.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(from, start);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(60, to), start + dur);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(gain, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(master);
+        src.start(start);
+        src.stop(start + dur + 0.02);
+      }
+
+      function arp(notes, step = 0.08, dur = 0.12, type = "square", gain = 0.035) {
+        notes.forEach((freq, i) => tone(freq, dur, type, gain, i * step));
+      }
+
+      function start() {
+        arp([523.25, 659.25, 783.99], 0.08, 0.12, "square", 0.04);
+      }
+
+      function good() {
+        tone(659.25, 0.08, "square", 0.035);
+        tone(880, 0.12, "square", 0.035, 0.06);
+      }
+
+      function bad() {
+        tone(220, 0.16, "sawtooth", 0.035, 0, 120);
+      }
+
+      function clear() {
+        arp([523.25, 659.25, 783.99, 1046.5], 0.09, 0.15, "square", 0.04);
+      }
+
+      function click() {
+        tone(640, 0.04, "square", 0.025);
+      }
+
+      function blow() {
+        noise(0.38, 0.07, 1400, 220);
+      }
+
+      function chime(delay = 0) {
+        tone(880, 0.16, "sine", 0.05, delay);
+        tone(1318.5, 0.22, "sine", 0.04, delay + 0.08);
+      }
+
+      function drop() {
+        tone(130, 0.5, "sawtooth", 0.03, 0, 70);
+        tone(80, 0.5, "triangle", 0.025, 0, 55);
+      }
+
+      function clank() {
+        noise(0.06, 0.05, 1800, 400);
+        tone(90, 0.12, "square", 0.035);
+      }
+
+      function grab() {
+        arp([880, 1174.66, 1567.98], 0.07, 0.12, "square", 0.04);
+      }
+
+      function miss() {
+        tone(200, 0.2, "triangle", 0.04, 0, 110);
+      }
+
+      function card() {
+        tone(783.99, 0.08, "square", 0.03);
+        tone(1046.5, 0.12, "square", 0.03, 0.06);
+      }
+
+      function fanfare() {
+        arp([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.1, 0.18, "square", 0.045);
+        chime(0.5);
+      }
+
+      function scheduleMusicTone(offline, freq, start, dur, type, gain) {
+        const osc = offline.createOscillator();
+        const g = offline.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(gain, start + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(g);
+        g.connect(offline.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      }
+
+      async function buildMusic() {
+        const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!Offline) return null;
+        const sampleRate = 44100;
+        const bpm = 96;
+        const beat = 60 / bpm;
+        const bar = beat * 4;
+        const bars = 8;
+        const duration = bar * bars;
+        const offline = new Offline(1, Math.floor(sampleRate * duration), sampleRate);
+        const chords = [
+          { root: 130.81, notes: [261.63, 329.63, 392.0] }, // C
+          { root: 98.0, notes: [246.94, 293.66, 392.0] },   // G
+          { root: 110.0, notes: [220.0, 261.63, 329.63] },  // Am
+          { root: 87.31, notes: [174.61, 220.0, 261.63] },  // F
+        ];
+        const melodies = [
+          [659.25, 783.99, 880, 783.99],
+          [587.33, 783.99, 987.77, 783.99],
+          [523.25, 659.25, 880, 783.99],
+          [698.46, 880, 1046.5, 880],
+          [659.25, 783.99, 1046.5, 987.77],
+          [587.33, 783.99, 987.77, 1174.66],
+          [523.25, 659.25, 880, 659.25],
+          [698.46, 880, 1046.5, 698.46],
+        ];
+        const arpPattern = [0, 1, 2, 1, 0, 2, 1, 2];
+
+        for (let b = 0; b < bars; b++) {
+          const chord = chords[b % chords.length];
+          const t0 = b * bar;
+
+          scheduleMusicTone(offline, chord.root, t0, beat * 0.9, "sine", 0.16);
+          scheduleMusicTone(offline, chord.root, t0 + 2 * beat, beat * 0.9, "sine", 0.12);
+
+          for (let i = 0; i < 8; i++) {
+            const freq = chord.notes[arpPattern[i]] * 2;
+            scheduleMusicTone(offline, freq, t0 + (i * beat) / 2, beat * 0.42, "triangle", 0.035);
+          }
+
+          melodies[b].forEach((freq, i) => {
+            scheduleMusicTone(offline, freq, t0 + (i + 0.5) * beat, beat * 0.45, "triangle", 0.04);
+          });
+        }
+
+        return offline.startRendering();
+      }
+
+      async function startMusic() {
+        if (muted || musicSource || musicBuilding) return;
+        musicBuilding = true;
+        try {
+          const buffer = await buildMusic();
+          if (!buffer) return;
+          const c = ensure();
+          if (!c) return;
+          musicGain = c.createGain();
+          musicGain.gain.value = musicPaused ? 0 : 0.1;
+          musicGain.connect(master);
+          musicSource = c.createBufferSource();
+          musicSource.buffer = buffer;
+          musicSource.loop = true;
+          musicSource.connect(musicGain);
+          musicSource.start();
+        } catch (err) {
+          // Kalau browser nggak bisa render musik, SFX tetap jalan.
+        } finally {
+          musicBuilding = false;
+        }
+      }
+
+      function pauseMusic() {
+        musicPaused = true;
+        if (musicGain && ctx) {
+          musicGain.gain.cancelScheduledValues(ctx.currentTime);
+          musicGain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+        }
+      }
+
+      function resumeMusic() {
+        musicPaused = false;
+        if (musicGain && ctx) {
+          musicGain.gain.cancelScheduledValues(ctx.currentTime);
+          musicGain.gain.setTargetAtTime(0.1, ctx.currentTime, 0.15);
+        }
+      }
+
+      function toggle() {
+        muted = !muted;
+        save();
+        if (muted) {
+          setMaster(0);
+        } else {
+          ensure();
+          setMaster(1);
+          startMusic();
+          click();
+        }
+        return muted;
+      }
+
+      function status() {
+        return {
+          muted,
+          context: ctx ? ctx.state : "none",
+          musicStarted: !!musicSource,
+          musicPaused,
+          musicBuilding,
+        };
+      }
+
+      return {
+        start, good, bad, clear, click, blow, chime, drop, clank, grab, miss, card, fanfare,
+        startMusic, pauseMusic, resumeMusic, toggle, status,
+        isMuted: () => muted,
+        init: ensure,
+      };
+    })();
+
+    const soundToggle = document.getElementById("soundToggle");
+
+    function updateSoundButton(muted) {
+      soundToggle.textContent = muted ? "🔇" : "🔊";
+      soundToggle.setAttribute("aria-label", muted ? "Nyalain suara" : "Matiin suara");
+      soundToggle.setAttribute("aria-pressed", muted ? "true" : "false");
+    }
+
+    updateSoundButton(Sound.isMuted());
+
+    soundToggle.addEventListener("click", () => {
+      updateSoundButton(Sound.toggle());
+    });
+
+    const TARGET_SCORE = 16;
+    const stageIndicator = document.getElementById("stageIndicator");
+    const stages = {
+      1: document.getElementById("stage1"),
+      2: document.getElementById("stage2"),
+      3: document.getElementById("stage3"),
+    };
+
+    // ================= STAGE 1: CATCH ITEMS =================
+    const arena = document.getElementById("gameArena");
+    const player = document.getElementById("player");
+    const overlay = document.getElementById("gameOverlay");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const scoreText = document.getElementById("scoreText");
+    const statusText = document.getElementById("statusText");
+    const progressBar = document.getElementById("progressBar");
+
+    const ITEMS = [
+      { emoji: "🍣", label: "+2 SUSHI", pts: 2, bad: false },
+      { emoji: "💕", label: "+2 LOVE", pts: 2, bad: false },
+      { emoji: "🧁", label: "+1 CAKE", pts: 1, bad: false },
+      { emoji: "🚧", label: "MACET -2", pts: -2, bad: true },
+      { emoji: "🎒", label: "LUPA BAWA -1", pts: -1, bad: true },
+    ];
+
+    const PLAYER_SPEED = 1.2;
+
+    let score = 0;
+    let playerX = 0.5;
+    let playerTargetX = 0.5;
+    let gameRunning = false;
+    let entities = [];
+    let lastFrameTime = 0;
+    let spawnTimer = 0;
+    let rafId = null;
+
+    function updatePlayerLeft() {
+      player.style.left = `${playerX * arena.clientWidth}px`;
+    }
+
+    function setPlayerTarget(ratio) {
+      playerTargetX = Math.max(0.12, Math.min(0.88, ratio));
+    }
+
+    function movePlayerTowardTarget(dt) {
+      const diff = playerTargetX - playerX;
+      const maxStep = PLAYER_SPEED * dt;
+      if (Math.abs(diff) <= maxStep) {
+        playerX = playerTargetX;
+      } else {
+        playerX += Math.sign(diff) * maxStep;
+      }
+      updatePlayerLeft();
+    }
+
+    updatePlayerLeft();
+    setPlayerTarget(0.5);
+
+    arena.addEventListener("pointermove", (e) => {
+      if (!gameRunning) return;
+      const rect = arena.getBoundingClientRect();
+      setPlayerTarget((e.clientX - rect.left) / rect.width);
+    });
+
+    arena.addEventListener("pointerdown", (e) => {
+      if (!gameRunning) return;
+      const rect = arena.getBoundingClientRect();
+      setPlayerTarget((e.clientX - rect.left) / rect.width);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!gameRunning) return;
+      if (e.key === "ArrowLeft" || e.key === "a") setPlayerTarget(playerTargetX - 0.1);
+      if (e.key === "ArrowRight" || e.key === "d") setPlayerTarget(playerTargetX + 0.1);
+    });
+
+    function updateScoreUI() {
+      const clamped = Math.max(0, score);
+      scoreText.textContent = `${clamped} / ${TARGET_SCORE}`;
+      progressBar.style.width = `${Math.min(100, (clamped / TARGET_SCORE) * 100)}%`;
+    }
+
+    function spawnEntity() {
+      const pool = Math.random() < 0.7
+        ? ITEMS.filter((i) => !i.bad)
+        : ITEMS.filter((i) => i.bad);
+      const spec = pool[Math.floor(Math.random() * pool.length)];
+
+      const el = document.createElement("div");
+      el.className = "falling-item";
+      el.innerHTML = `
+        <span class="falling-emoji">${spec.emoji}</span>
+        <span class="falling-tag ${spec.bad ? "bad" : ""}">${spec.label}</span>
+      `;
+      arena.appendChild(el);
+
+      entities.push({
+        el,
+        xRatio: 0.14 + Math.random() * 0.72,
+        y: -36,
+        speed: 135 + Math.random() * 80,
+        pts: spec.pts,
+        bad: spec.bad,
+      });
+    }
+
+    function clearEntities() {
+      entities.forEach((ent) => ent.el.remove());
+      entities = [];
+    }
+
+    function finishMiniGame() {
+      gameRunning = false;
+      cancelAnimationFrame(rafId);
+      clearEntities();
+      statusText.textContent = "Stage Clear! 🎉";
+      Sound.clear();
+      party({ particleCount: 70, spread: 65, origin: { y: 0.65 } });
+      setTimeout(() => showStage(2), 750);
+    }
+
+    function gameLoop(timestamp) {
+      if (!gameRunning) return;
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      movePlayerTowardTarget(dt);
+
+      spawnTimer += dt;
+      if (spawnTimer >= 0.68) {
+        spawnTimer = 0;
+        spawnEntity();
+      }
+
+      const arenaW = arena.clientWidth;
+      const arenaH = arena.clientHeight;
+      const playerPxX = playerX * arenaW;
+      const catchYMin = arenaH - 76;
+      const catchYMax = arenaH - 18;
+
+      const remaining = [];
+      for (const ent of entities) {
+        ent.y += ent.speed * dt;
+        const pxX = ent.xRatio * arenaW;
+        ent.el.style.left = `${pxX}px`;
+        ent.el.style.top = `${ent.y}px`;
+
+        const hitX = Math.abs(pxX - playerPxX) < 38;
+        const hitY = ent.y >= catchYMin && ent.y <= catchYMax;
+
+        if (hitX && hitY) {
+          score = Math.max(0, score + ent.pts);
+          updateScoreUI();
+          if (ent.bad) {
+            statusText.textContent = "Aduh, kena gangguan!";
+            Sound.bad();
+            arena.classList.remove("shake");
+            void arena.offsetWidth;
+            arena.classList.add("shake");
+          } else {
+            statusText.textContent = "Mantap, dapet bekal! ✨";
+            Sound.good();
+          }
+          ent.el.remove();
+
+          if (score >= TARGET_SCORE) {
+            finishMiniGame();
+            return;
+          }
+        } else if (ent.y < arenaH + 30) {
+          remaining.push(ent);
+        } else {
+          ent.el.remove();
+        }
+      }
+
+      entities = remaining;
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+    startGameBtn.addEventListener("click", () => {
+      Sound.start();
+      Sound.startMusic();
+      score = 0;
+      playerX = 0.5;
+      playerTargetX = 0.5;
+      updatePlayerLeft();
+      spawnTimer = 0;
+      lastFrameTime = 0;
+      updateScoreUI();
+      clearEntities();
+      statusText.textContent = "Tangkap bekalnya!";
+      overlay.classList.add("hidden");
+      gameRunning = true;
+      rafId = requestAnimationFrame(gameLoop);
+    });
+
+    // ================= STAGE 2: VIRTUAL CANDLE =================
+    const flame = document.getElementById("flame");
+    const cakeStage = document.getElementById("cakeStage");
+    const wishPrompt = document.getElementById("wishPrompt");
+    const micStatus = document.getElementById("micStatus");
+    const blowBtn = document.getElementById("blowBtn");
+    const enableMicBtn = document.getElementById("enableMicBtn");
+    const letterBox = document.getElementById("letterBox");
+    const toClawBtn = document.getElementById("toClawBtn");
+
+    let candleBlown = false;
+    let audioCtx = null;
+    let analyser = null;
+    let micStream = null;
+    let micWatchId = null;
+
+    function stopMic() {
+      if (micWatchId) cancelAnimationFrame(micWatchId);
+      if (micStream) micStream.getTracks().forEach((t) => t.stop());
+      if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+    }
+
+    function blowOutCandle() {
+      if (candleBlown) return;
+      candleBlown = true;
+      stopMic();
+      Sound.blow();
+      Sound.chime(0.18);
+      Sound.resumeMusic();
+      flame.classList.add("blown");
+      cakeStage.classList.add("lit-day");
+      wishPrompt.textContent = "Hore! Lilinnya padam — semoga wish Vina terkabul! 💗";
+      micStatus.textContent = "";
+      blowBtn.disabled = true;
+      enableMicBtn.style.display = "none";
+      letterBox.classList.add("show");
+      party({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
+    }
+
+    blowBtn.addEventListener("click", blowOutCandle);
+
+    enableMicBtn.addEventListener("click", async () => {
+      Sound.click();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        micStatus.textContent = "Browser ini nggak mendukung mic, pakai tombol Tiup Lilin aja ya.";
+        return;
+      }
+      Sound.pauseMusic();
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+        const source = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        micStatus.textContent = "Mic aktif! Coba tiup ke arah HP kamu...";
+        enableMicBtn.disabled = true;
+
+        const checkBlow = () => {
+          if (candleBlown) return;
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          if (sum / dataArray.length > 58) {
+            blowOutCandle();
+            return;
+          }
+          micWatchId = requestAnimationFrame(checkBlow);
+        };
+        checkBlow();
+      } catch (err) {
+        Sound.resumeMusic();
+        micStatus.textContent = "Izin mic nggak aktif — nggak apa-apa, tap tombol Tiup Lilin aja!";
+      }
+    });
+
+    // ================= STAGE 3: PIXEL CLAW MACHINE =================
+    const VOUCHER_POOL = [
+      {
+        num: 1,
+        icon: "🍣",
+        color: "#c9f5e3",
+        title: "Sushi Feast di Depok 🍣",
+        tag: "PAS BALIK DEPOK",
+        desc: "Voucher traktir makan/pesan sushi favorit Vina pas udah balik ke Depok nanti!",
+      },
+      {
+        num: 2,
+        icon: "🧁",
+        color: "#ffd9b8",
+        title: "Pre-Wedding / Wedding Treat 🧁",
+        tag: "PERSIAPAN NIKAH",
+        desc: "Bebas pilih camilan atau makanan favorit di sela-sela kesibukan ngurus persiapan nikah.",
+      },
+      {
+        num: 3,
+        icon: "✨",
+        color: "#ddd2ff",
+        title: "Date Night Pilihan Vina ✨",
+        tag: "DATE VOUCHER",
+        desc: "Tiket kencan pas ketemu lagi—bebas Vina yang nentuin tempat dan menunya.",
+      },
+      {
+        num: 4,
+        icon: "🎀",
+        color: "#ffe59a",
+        title: "Wildcard: 1 Permintaan Bebas 🎀",
+        tag: "SPECIAL JACKPOT",
+        desc: "Satu permintaan wajar pilihan Vina yang bakal diturutin begitu kita ketemu.",
+      },
+      {
+        num: 5,
+        icon: "🎂",
+        color: "#ffd1e8",
+        title: "Bebas Pilih Kue Ulang Tahun 🎂",
+        tag: "BIRTHDAY CAKE",
+        desc: "Vina bebas pilih kue ulang tahunnya; gua yang beliin. Bisa dipilih pas ketemu.",
+      },
+      {
+        num: 6,
+        icon: "🫂",
+        color: "#ffc9c9",
+        title: "20x Peluk & Cium 🫂",
+        tag: "PELUK & CIUM",
+        desc: "Bisa dicicil pas ketemu—20x peluk dan cium, no protes.",
+      },
+      {
+        num: 7,
+        icon: "🎟️",
+        color: "#cfe8ff",
+        title: "Tiket Perawatan 🎟️",
+        tag: "ME-TIME VINA",
+        desc: "Salon/spa/massage atau treatment pilihan Vina; gua yang bayar.",
+      },
+      {
+        num: 8,
+        icon: "👑",
+        color: "#f5e6a8",
+        title: "Vina's Day 👑",
+        tag: "RATU SEHARI",
+        desc: "Seharian Vina yang atur mau ngapain, gua ikut tanpa protes.",
+      },
+    ];
+
+    // 10 kapsul: 8 tipe + duplikat sushi & kue. Posisi dan rotasinya sengaja
+    // dibikin nggak rapi; lapisan depan/belakang diacak tiap load biar adil.
+    const CAPSULE_LAYOUT = [
+      { x: 0.05, y: 0, rot: -14, scale: 1.0, type: 0 },
+      { x: 0.23, y: 7, rot: 10, scale: 1.04, type: 1 },
+      { x: 0.42, y: 1, rot: -3, scale: 0.96, type: 2 },
+      { x: 0.7, y: 9, rot: 12, scale: 1.02, type: 3 },
+      { x: 0.89, y: 3, rot: -8, scale: 0.97, type: 4 },
+      { x: 0.15, y: 22, rot: 11, scale: 0.97, type: 5 },
+      { x: 0.38, y: 30, rot: -9, scale: 1.03, type: 6 },
+      { x: 0.63, y: 25, rot: 7, scale: 0.96, type: 7 },
+      { x: 0.29, y: 49, rot: -8, scale: 1.0, type: 0 },
+      { x: 0.56, y: 43, rot: 6, scale: 0.98, type: 4 },
+    ];
+
+    const MAX_PRIZES = 3;
+    const CLAW_TOLERANCE = 30;
+
+    const clawCabinet = document.getElementById("clawCabinet");
+    const capsulePile = document.getElementById("capsulePile");
+    const clawAssembly = document.getElementById("clawAssembly");
+    const clawCable = document.getElementById("clawCable");
+    const clawHead = document.getElementById("clawHead");
+    const clawHeldPrize = document.getElementById("clawHeldPrize");
+    const dropClawBtn = document.getElementById("dropClawBtn");
+    const clawStatus = document.getElementById("clawStatus");
+    const clawTriesText = document.getElementById("clawTriesText");
+    const capsuleCountText = document.getElementById("capsuleCountText");
+    const voucherList = document.getElementById("voucherList");
+    const claimWaBtn = document.getElementById("claimWaBtn");
+    const replayClawBtn = document.getElementById("replayClawBtn");
+
+    const capsuleStates = [];
+    const wonVouchers = [];
+    let clawXRatio = 0.5;
+    let clawDir = 1;
+    let clawSweeping = false;
+    let clawDropping = false;
+    let clawRafId = null;
+    let lastClawTime = 0;
+    let currentTarget = null;
+    let lockedTarget = null;
+
+    function buildCapsules() {
+      capsulePile.innerHTML = "";
+      capsuleStates.length = 0;
+
+      CAPSULE_LAYOUT.forEach((pos) => {
+        const voucher = VOUCHER_POOL[pos.type];
+        const el = document.createElement("div");
+        el.className = "capsule";
+        const z = 4 + Math.floor(Math.random() * 17);
+        el.style.setProperty("--x", `${pos.x * 100}%`);
+        el.style.setProperty("--y", `${pos.y}px`);
+        el.style.setProperty("--rot", `${pos.rot}deg`);
+        el.style.setProperty("--z", z);
+        el.style.setProperty("--scale", pos.scale);
+        el.style.setProperty("--cap-color", voucher.color);
+        el.innerHTML = `<span class="capsule-emoji">${voucher.icon}</span>`;
+        capsulePile.appendChild(el);
+        capsuleStates.push({
+          type: voucher,
+          el,
+          claimed: false,
+          xRatio: pos.x,
+        });
+      });
+
+      updateCapsuleCount();
+    }
+
+    function updateCapsuleCount() {
+      const left = capsuleStates.filter((cap) => !cap.claimed).length;
+      capsuleCountText.textContent = `${left}`;
+    }
+
+    function updateClawPosition() {
+      const w = clawCabinet.clientWidth;
+      const minX = 42;
+      const maxX = Math.max(minX + 10, w - 42);
+      const px = minX + clawXRatio * (maxX - minX);
+      clawAssembly.style.left = `${px}px`;
+    }
+
+    function findTargetCapsule() {
+      const pileRect = capsulePile.getBoundingClientRect();
+      if (pileRect.width === 0) return null;
+
+      const clawRect = clawAssembly.getBoundingClientRect();
+      const clawCenter = clawRect.left + clawRect.width / 2;
+      let best = null;
+      let bestDist = Infinity;
+
+      for (const cap of capsuleStates) {
+        if (cap.claimed) continue;
+        const capCenter = pileRect.left + cap.xRatio * pileRect.width;
+        const dist = Math.abs(clawCenter - capCenter);
+        if (dist > CLAW_TOLERANCE) continue;
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = cap;
+        }
+      }
+
+      return best;
+    }
+
+    function refreshTarget() {
+      if (clawDropping) return;
+      const target = findTargetCapsule();
+      if (target === currentTarget) return;
+
+      if (currentTarget) currentTarget.el.classList.remove("targeted");
+      currentTarget = target;
+      if (currentTarget) currentTarget.el.classList.add("targeted");
+    }
+
+    function clawSweepLoop(timestamp) {
+      if (!clawSweeping) return;
+      if (!lastClawTime) lastClawTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastClawTime) / 1000);
+      lastClawTime = timestamp;
+
+      if (!clawDropping) {
+        clawXRatio += clawDir * 0.58 * dt;
+        if (clawXRatio >= 1) {
+          clawXRatio = 1;
+          clawDir = -1;
+        } else if (clawXRatio <= 0) {
+          clawXRatio = 0;
+          clawDir = 1;
+        }
+        updateClawPosition();
+        refreshTarget();
+      }
+
+      clawRafId = requestAnimationFrame(clawSweepLoop);
+    }
+
+    function startClawSweep() {
+      if (clawSweeping || wonVouchers.length >= MAX_PRIZES) return;
+      clawSweeping = true;
+      clawDropping = false;
+      lastClawTime = 0;
+      dropClawBtn.disabled = false;
+      cancelAnimationFrame(clawRafId);
+      clawRafId = requestAnimationFrame(clawSweepLoop);
+      refreshTarget();
+    }
+
+    function stopClawSweep() {
+      clawSweeping = false;
+      cancelAnimationFrame(clawRafId);
+      if (currentTarget) currentTarget.el.classList.remove("targeted");
+      currentTarget = null;
+    }
+
+    function showStage(num) {
+      Object.values(stages).forEach((el) => el.classList.remove("active"));
+      stages[num].classList.add("active");
+      stageIndicator.textContent = `STAGE ${num} / 3`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (num === 3) {
+        updateClawPosition();
+        startClawSweep();
+      } else {
+        stopClawSweep();
+      }
+    }
+
+    toClawBtn.addEventListener("click", () => {
+      Sound.click();
+      showStage(3);
+    });
+
+    function setCableHeight(px) {
+      clawCable.style.height = `${Math.max(22, px)}px`;
+    }
+
+    function dropClaw() {
+      if (clawDropping || wonVouchers.length >= MAX_PRIZES) return;
+
+      Sound.drop();
+      clawDropping = true;
+      dropClawBtn.disabled = true;
+      lockedTarget = findTargetCapsule();
+
+      if (lockedTarget) {
+        if (currentTarget && currentTarget !== lockedTarget) {
+          currentTarget.el.classList.remove("targeted");
+        }
+        currentTarget = lockedTarget;
+        currentTarget.el.classList.add("targeted");
+        clawStatus.textContent = `Sasaran ${lockedTarget.type.title}! Capit turun...`;
+      } else {
+        clawStatus.textContent = "Capit turun...";
+      }
+
+      const cabRect = clawCabinet.getBoundingClientRect();
+      const headRect = clawHead.getBoundingClientRect();
+      const currentCable = parseFloat(getComputedStyle(clawCable).height) || 22;
+
+      let nextCable;
+      if (lockedTarget) {
+        const capRect = lockedTarget.el.getBoundingClientRect();
+        const desiredBottom = capRect.top - cabRect.top + 8;
+        const delta = desiredBottom - (headRect.bottom - cabRect.top);
+        nextCable = currentCable + delta;
+      } else {
+        nextCable = currentCable + 128;
+      }
+      setCableHeight(Math.min(nextCable, cabRect.height - 92));
+
+      setTimeout(() => {
+        Sound.clank();
+        clawHead.classList.add("closed");
+
+        if (lockedTarget) {
+          lockedTarget.claimed = true;
+          lockedTarget.el.classList.add("grabbed");
+          showHeldPrize(lockedTarget.type);
+          Sound.grab();
+          clawStatus.textContent = `Dapet ${lockedTarget.type.title}!`;
+          updateCapsuleCount();
+
+          setTimeout(() => {
+            setCableHeight(22);
+
+            setTimeout(() => {
+              finishGrab(lockedTarget.type);
+              lockedTarget = null;
+              clawHead.classList.remove("closed");
+              clawHeldPrize.classList.remove("visible");
+              clawDropping = false;
+              refreshTarget();
+
+              if (wonVouchers.length >= MAX_PRIZES) {
+                endClawGame();
+              } else {
+                dropClawBtn.disabled = false;
+                clawStatus.textContent = "Capit siap lagi—tekan CAPIT!";
+              }
+            }, 560);
+          }, 260);
+        } else {
+          Sound.miss();
+          clawStatus.textContent = "Meleset! Nggak ada kapsul pas di bawah capit.";
+          setTimeout(() => {
+            setCableHeight(22);
+            setTimeout(() => {
+              clawHead.classList.remove("closed");
+              clawDropping = false;
+              dropClawBtn.disabled = false;
+              clawStatus.textContent = "Coba lagi—tekan CAPIT pas kapsulnya ada di bawah.";
+              refreshTarget();
+            }, 560);
+          }, 260);
+        }
+      }, 600);
+    }
+
+    function showHeldPrize(voucher) {
+      clawHeldPrize.style.setProperty("--cap-color", voucher.color);
+      clawHeldPrize.innerHTML = `<span class="held-emoji">${voucher.icon}</span>`;
+      clawHeldPrize.classList.add("visible");
+    }
+
+    function finishGrab(voucher) {
+      wonVouchers.push(voucher);
+      clawTriesText.textContent = `${wonVouchers.length} / ${MAX_PRIZES}`;
+      addVoucherCard(voucher);
+    }
+
+    function addVoucherCard(voucher) {
+      const existing = voucherList.querySelector(`[data-voucher="${voucher.num}"]`);
+
+      if (existing) {
+        const count = Number(existing.dataset.count || 1) + 1;
+        existing.dataset.count = `${count}`;
+        const countEl = existing.querySelector(".voucher-count");
+        if (countEl) {
+          countEl.textContent = `x${count}`;
+          countEl.hidden = false;
+        }
+        existing.classList.remove("voucher-pop");
+        void existing.offsetWidth;
+        existing.classList.add("voucher-pop");
+        Sound.card();
+        return;
+      }
+
+      const card = document.createElement("div");
+      card.className = "voucher-card voucher-pop";
+      card.dataset.voucher = voucher.num;
+      card.dataset.count = "1";
+      card.innerHTML = `
+        <div class="voucher-header">
+          <div class="voucher-title-wrap">
+            <span class="voucher-title">${voucher.title}</span>
+          </div>
+          <div class="voucher-meta">
+            <span class="voucher-count" hidden>x2</span>
+            <span class="voucher-tag">${voucher.tag}</span>
+          </div>
+        </div>
+        <p class="voucher-desc">${voucher.desc}</p>
+      `;
+      voucherList.appendChild(card);
+      Sound.card();
+    }
+
+    function endClawGame() {
+      stopClawSweep();
+      clawDropping = false;
+      dropClawBtn.disabled = true;
+      dropClawBtn.textContent = "3 HADIAH UDAH DIAMBIL ✨";
+      clawStatus.textContent = "Capit beres! Hadiahnya bisa diklaim di bawah 🎉";
+      claimWaBtn.style.display = "block";
+      replayClawBtn.style.display = "block";
+      Sound.fanfare();
+      party({ particleCount: 85, spread: 80, origin: { y: 0.7 } });
+      setTimeout(() => {
+        claimWaBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 350);
+    }
+
+    function resetClawGame() {
+      Sound.click();
+      stopClawSweep();
+      wonVouchers.length = 0;
+      voucherList.innerHTML = "";
+      clawTriesText.textContent = `0 / ${MAX_PRIZES}`;
+      claimWaBtn.style.display = "none";
+      replayClawBtn.style.display = "none";
+      dropClawBtn.disabled = false;
+      dropClawBtn.textContent = "🕹️ CAPIT!";
+      clawDropping = false;
+      lockedTarget = null;
+      clawHeldPrize.classList.remove("visible");
+      clawHeldPrize.innerHTML = "";
+      clawHead.classList.remove("closed");
+      setCableHeight(22);
+      clawXRatio = 0.5;
+      clawDir = 1;
+      buildCapsules();
+      updateClawPosition();
+      clawStatus.textContent = "Arahkan capitnya, lalu tekan CAPIT!";
+      startClawSweep();
+      clawCabinet.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function aggregateVouchers() {
+      const map = new Map();
+      wonVouchers.forEach((voucher) => {
+        if (!map.has(voucher.num)) map.set(voucher.num, { voucher, count: 0 });
+        map.get(voucher.num).count += 1;
+      });
+      return [...map.values()];
+    }
+
+    dropClawBtn.addEventListener("click", dropClaw);
+    replayClawBtn.addEventListener("click", resetClawGame);
+
+    claimWaBtn.addEventListener("click", () => {
+      Sound.click();
+      const listText = aggregateVouchers()
+        .map(({ voucher, count }, i) => {
+          const suffix = count > 1 ? ` (x${count})` : "";
+          return `${i + 1}. ${voucher.title}${suffix}`;
+        })
+        .join("\n");
+
+      const msg =
+        `Happy birthday! Aku udah namatin game-nya & tiup lilin dari Lampung 🎂💗\n\n` +
+        `Hadiah dari claw machine yang aku dapet:\n${listText}\n\nKangen, cepet ketemu ya!`;
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+      const link = document.createElement("a");
+      link.href = waUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+
+    window.addEventListener("resize", () => {
+      updatePlayerLeft();
+      updateClawPosition();
+    });
+
+    buildCapsules();
+  </script>
+</body>
+</html>
